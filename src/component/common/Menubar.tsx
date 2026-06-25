@@ -1,0 +1,52 @@
+
+const menuItems = [
+  { name: "ภาพรวม", icon: "⭐" },
+  { name: "ขายสินค้า", icon: "🛒" },
+  { name: "สินค้า", icon: "📦" },
+  { name: "สมาชิก", icon: "👥" },
+  { name: "ค้างชำระ", icon: "💳", badge: 4 },
+  { name: "ประวัติ", icon: "📄" },
+  { name: "รายงาน", icon: "📈" },
+];
+
+
+
+export default function Menubar({ active, setActive }: any) {
+
+  return (
+    <div style={{ display: 'flex', height: '100vh' }}>
+      <div className="sidebar" style={{ flex: 1 }}>
+        <div className="logo">
+          <div className="logo-icon">⭐</div>
+          <div>
+            <h2>PX</h2>
+            <p>ระบบจัดการร้านค้า</p>
+          </div>
+        </div>
+        {/* Menu */}
+        <div className="menu">
+          {menuItems.map((item) => (
+            <div
+              key={item.name}
+              className={`menu-item ${active === item.name ? "active" : ""}`}
+              onClick={() => setActive(item.name)}
+            >
+              <span className="icon">{item.icon}</span>
+              <span>{item.name}</span>
+              {item.badge && (
+                <span className="badge">{item.badge}</span>
+              )}
+            </div>
+          ))}
+        </div>
+        {/* Footer */}
+        <div className="footer">
+          ระบบ PX v1.0
+        </div>
+      </div>
+
+
+
+    </div>
+  );
+}

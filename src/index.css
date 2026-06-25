@@ -1,0 +1,311 @@
+:root {
+  --army-green: #384120;     /* เขียวเข้มทหาร */
+  --army-olive: #4B5320;     /* เขียวขี้ม้ามาตรฐาน */
+  --army-gold: #D4AF37;      /* สีทองเครื่องหมาย */
+  --army-light-gray: #f4f4f4;
+  --army-dark: #1a1c12;      /* เกือบดำ */
+}
+
+* {
+  margin: 0px;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}
+
+/* ===== Navbar ===== */
+
+
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 999;
+  /* transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); */
+}
+
+/* ชั้นบน - เน้นความเรียบหรูแบบทหาร */
+.topbar {
+  background: var(--army-dark);
+  color: var(--army-gold); 
+  height: 35px;
+  display: flex;
+  font-size: 0.80rem;
+  border-bottom: 1px solid rgba(114, 88, 3, 0.3);
+  transition: all 0.4s ease;
+  overflow: hidden;
+}
+
+.topbar__info {
+  display: flex;
+  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 20px;
+  letter-spacing: 0.5px;
+}
+
+.topbar_info_right{
+  display: flex;
+  padding-top: 5px;
+  gap: 10px;
+}
+
+.topbar_info_hover{
+  cursor: pointer;
+}
+
+.contact-item {
+  display: flex;         /* ทำให้ข้างในเป็น Flexbox */
+  align-items: center;    /* จัดกลางแนวตั้ง */
+  gap: 8px;              /* ระยะห่างระหว่าง Icon กับ Text (ปรับได้ตามใจชอบ) */
+  line-height: 1;        /* ป้องกันช่องว่างจากบรรทัดตัวอักษรที่อาจทำให้เบี้ยว */
+}
+
+.topbar_info_icon {
+  /* ไม่ต้องใส่ margin-right แล้ว เพราะใช้ gap: 8px แทนจะคุมง่ายกว่า */
+  display: block;        /* ช่วยลดช่องว่างแปลกๆ ด้านล่างของ Icon */
+}
+
+/* ซ่อนเมื่อ scroll */
+.navbar--scrolled .topbar {
+  height: 0;
+  opacity: 0;
+}
+
+/* ชั้นล่าง - แถบเมนูหลัก */
+.mainbar {
+  background: var(--army-green);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  height: 80px;
+  display: flex;
+  align-items: center;
+  border-bottom: 3px solid var(--army-gold); /* เส้นขอบล่างสีทอง */
+  transition: all 0.3s ease;
+}
+
+/* ปรับความสูงเมื่อ Scroll */
+.navbar--scrolled .mainbar {
+  height: 65px;
+  background: rgba(56, 65, 32, 0.95); /* เขียวเข้มแบบโปร่งแสงเล็กน้อย */
+  backdrop-filter: blur(5px);
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  color: white;
+  font-weight: 700;
+  font-size: 1.6rem;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+  letter-spacing: 1px;
+}
+
+.logo::before {
+  content: "★"; /* ใส่ดาวหน้าชื่อหน่วย */
+  margin-right: 10px;
+  color: var(--army-gold);
+}
+
+nav {
+  display: flex;
+  gap: 30px;
+}
+
+nav a {
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+  font-size: 1.1rem;
+  transition: 0.3s;
+  position: relative;
+}
+
+/* Effect ตอน Hover ให้มีเส้นขีดล่างสีทอง */
+nav a::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--army-gold);
+  transition: 0.3s;
+}
+
+nav a:hover {
+  color: var(--army-gold);
+}
+
+nav a:hover::after {
+  width: 100%;
+}
+
+/* ปรับ Content ให้หลบ Navbar */
+.content {
+  padding-top: 140px;
+}
+
+
+/* หน้า HomePage Start*/
+
+.home-page__container {
+  background-image: 
+    linear-gradient(rgba(75, 83, 32, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(75, 83, 32, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+  /* min-height: 1000vh; */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Courier New', Courier, monospace; /* ใช้ฟอนต์แนวพิมพ์ดีดหรือตัวหนา */
+}
+
+.home-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 60px;
+  padding: 20px;
+  position: relative;
+}
+
+
+.home-page__logo {
+  width: 180px;
+  height: auto;
+}
+
+.home-page__title-wrapper {
+  margin-top: 30px;
+  padding-bottom: 10px;
+}
+
+.home-page__title {
+  font-size: 3.5rem;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: var(--military-green);
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0px var(--tactical-black);
+  margin: 0;
+}
+
+.home-page__subtitle-wrapper {
+  margin-top: 10px;
+}
+
+.home-page__subtitle {
+  font-size: 1.5rem;
+  padding: 5px 15px;
+  font-weight: bold;
+}
+
+/* หน้า HomePage End*/
+
+
+.sidebar {
+  height: 100%;
+  background: #0f2a44;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 15px;
+  font-family: sans-serif;
+}
+
+/* LOGO */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.logo-icon {
+  font-size: 28px;
+  color: gold;
+}
+
+.logo h2 {
+  margin: 0;
+  color: #fff;
+}
+
+.logo p {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* MENU */
+.menu {
+  flex: 1;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  position: relative;
+  transition: 0.2s;
+}
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.menu-item.active {
+  background: #2f3e4f;
+  color: #fbbf24;
+}
+
+.icon {
+  font-size: 18px;
+}
+
+/* BADGE */
+.badge {
+  position: absolute;
+  right: 10px;
+  background: #ef4444;
+  color: white;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 50px;
+}
+
+/* FOOTER */
+.footer {
+  font-size: 12px;
+  color: #64748b;
+  border-top: 1px solid #1e3a5f;
+  padding-top: 10px;
+}
+
+
+/* Login Page Start */
+
+.login-page_container{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Login Page end */
