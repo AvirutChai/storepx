@@ -4,11 +4,13 @@ export default function Layout() {
   return (
     <div className="layout">
         {/* <Navbar/> */}
+        <div>
         <Menubar/>
-
-        <div style={{height:999}}>
-
         </div>
+
+        {/* <div style={{height:999}}>
+
+        </div> */}
       </div>
   );
 }

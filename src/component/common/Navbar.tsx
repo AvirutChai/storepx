@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ImFacebook2 } from "react-icons/im";
 import { ImInstagram } from "react-icons/im";
 import { IoCallSharp } from "react-icons/io5";

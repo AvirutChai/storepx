@@ -113,11 +113,9 @@ body {
 }
 
 .logo::before {
-  content: "★"; /* ใส่ดาวหน้าชื่อหน่วย */
   margin-right: 10px;
   color: var(--army-gold);
 }
-
 nav {
   display: flex;
   gap: 30px;
@@ -166,6 +164,8 @@ nav a:hover::after {
     linear-gradient(90deg, rgba(75, 83, 32, 0.1) 1px, transparent 1px);
   background-size: 50px 50px;
   /* min-height: 1000vh; */
+    min-height: 100vh;   
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;

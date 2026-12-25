@@ -4,14 +4,14 @@ const menuItems = [
   { name: "ขายสินค้า", icon: "🛒" },
   { name: "สินค้า", icon: "📦" },
   { name: "สมาชิก", icon: "👥" },
-  { name: "ค้างชำระ", icon: "💳", badge: 4 },
+  { name: "ค้างชำระ", icon: "💳" },
   { name: "ประวัติ", icon: "📄" },
   { name: "รายงาน", icon: "📈" },
 ];
 
 
 
-export default function Menubar({ active, setActive }: any) {
+export default function Menubar({ active, setActive, overdueCount = 0 }: any) {
 
   return (
     <div style={{ display: 'flex', height: '100vh' }}>
@@ -33,8 +33,8 @@ export default function Menubar({ active, setActive }: any) {
             >
               <span className="icon">{item.icon}</span>
               <span>{item.name}</span>
-              {item.badge && (
-                <span className="badge">{item.badge}</span>
+              {item.name === "ค้างชำระ" && overdueCount > 0 && (
+                <span className="badge">{overdueCount}</span>
               )}
             </div>
           ))}
