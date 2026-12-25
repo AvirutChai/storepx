@@ -14,6 +14,8 @@ import {
 import { Select, message, Spin, Tooltip, Tag } from "antd";
 import { ProductAPI, SaleAPI, PaymentMethod } from "../../api/agent";
 import Overdue from "../overdue/Overdue";
+import Products from "../product/Products";
+import { fromBackendProduct, mockProducts, type StoreProduct } from "../product/productData";
 import { countOverdue, mockOverdueRecords } from "../overdue/overdueData";
 
 export default function Seller() {
@@ -58,18 +60,7 @@ export default function Seller() {
     setSearchProduct("");
   };
 
-  const defaultProducts = [
-    { id: 1, name: "น้ำดื่ม 600ml", price: 8, stock: 120 },
-    { id: 2, name: "โค้ก 325ml", price: 18, stock: 80 },
-    { id: 3, name: "มาม่าต้มยำ", price: 10, stock: 200 },
-    { id: 4, name: "ขนมปังแผ่น", price: 30, stock: 40 },
-    { id: 5, name: "บุหรี่ธรรมดา", price: 65, stock: 60 },
-    { id: 6, name: "สบู่ก้อน", price: 25, stock: 50 },
-    { id: 7, name: "ยาสีฟัน", price: 45, stock: 35 },
-    { id: 8, name: "น้ำแข็ง 1kg", price: 12, stock: 30 },
-  ];
-
-  const [products, setProducts] = useState<any[]>(defaultProducts);
+  const [products, setProducts] = useState<StoreProduct[]>(mockProducts);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [isBackendConnected, setIsBackendConnected] = useState<boolean | null>(null);
 
@@ -83,23 +74,12 @@ export default function Seller() {
     setIsLoadingProducts(true);
     try {
       const data = await ProductAPI.getAll();
-      if (data && Array.isArray(data) && data.length > 0) {
-        setProducts(
-          data.map((p) => ({
-            id: p.id,
-            name: p.name,
-            price: Number(p.sellPrice),
-            stock: p.stock,
-          }))
-        );
-        setIsBackendConnected(true);
-      } else {
-        setProducts(defaultProducts);
-        setIsBackendConnected(true);
-      }
+      setProducts(data.map(fromBackendProduct));
+      setIsBackendConnected(true);
     } catch (err) {
       console.warn("Backend API not reachable or error, using mock data:", err);
-      setProducts(defaultProducts);
+      // อยู่โหมดจำลองอยู่แล้ว ให้คงข้อมูลที่แก้ไขไว้
+      if (isBackendConnected) setProducts(mockProducts);
       setIsBackendConnected(false);
     } finally {
       setIsLoadingProducts(false);
@@ -337,6 +317,15 @@ type Period = "day" | "week" | "month" | "year";
             <p style={{ fontSize: 16, color: "#2d2d2d" }}>{active}</p>
             <p style={{ fontSize: 16, color: "#2d2d2d" }}>{DateTimeNow}</p>
           </div>
+
+            {active === "สินค้า" && (
+              <Products
+                products={products}
+                setProducts={setProducts}
+                isBackendConnected={isBackendConnected}
+                onReload={loadProducts}
+              />
+            )}
 
             {active === "ค้างชำระ" && (
               <Overdue records={overdueRecords} onPay={handleOverduePay} />
