@@ -13,6 +13,8 @@ import {
 } from "@ant-design/icons";
 import { Select, message, Spin, Tooltip, Tag } from "antd";
 import { ProductAPI, SaleAPI, PaymentMethod } from "../../api/agent";
+import Members from "../member/Members";
+import { mockMembers } from "../member/memberData";
 import Overdue from "../overdue/Overdue";
 import Products from "../product/Products";
 import { fromBackendProduct, mockProducts, type StoreProduct } from "../product/productData";
@@ -30,6 +32,7 @@ export default function Seller() {
 
   const [active, setActive] = useState("ภาพรวม");
 
+  const [members, setMembers] = useState(mockMembers);
   const [overdueRecords, setOverdueRecords] = useState(mockOverdueRecords);
 
   const handleOverduePay = (id: number, amount: number) => {
@@ -40,13 +43,7 @@ export default function Seller() {
     );
   };
 
-  const DtoUserName = [
-    { value: "นายสมชาย ใจดี" },
-    { value: "นางสาวสมหญิง สวยงาม" },
-    { value: "นายสมปอง มีน้ำใจ" },
-    { value: "นางสาวสมฤดี ร่าเริง" },
-    { value: "นายสมบูรณ์ แข็งแรง" },
-  ];
+  const DtoUserName = members.map((member) => ({ value: member.name }));
 
   const [searchValue, setSearchValue] = useState("");
   const [searchProduct, setSearchProduct] = useState("");
@@ -327,8 +324,12 @@ type Period = "day" | "week" | "month" | "year";
               />
             )}
 
+            {active === "สมาชิก" && (
+              <Members members={members} setMembers={setMembers} overdueRecords={overdueRecords} />
+            )}
+
             {active === "ค้างชำระ" && (
-              <Overdue records={overdueRecords} onPay={handleOverduePay} />
+              <Overdue records={overdueRecords} members={members} onPay={handleOverduePay} />
             )}
 
             {active === "ภาพรวม" && (

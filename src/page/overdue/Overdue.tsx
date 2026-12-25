@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { InputNumber, Modal, message } from "antd";
+import type { StoreMember } from "../member/memberData";
 import { getRemaining, type OverdueRecord } from "./overdueData";
 import "./Overdue.css";
 
 interface OverdueProps {
   records: OverdueRecord[];
+  members: StoreMember[];
   onPay: (id: number, amount: number) => void;
 }
 
@@ -13,10 +15,13 @@ const baht = (value: number) => `฿${value.toLocaleString("th-TH")}`;
 const latestMonth = (records: OverdueRecord[]) =>
   records.reduce((latest, record) => (record.month > latest ? record.month : latest), "");
 
-export default function Overdue({ records, onPay }: OverdueProps) {
+export default function Overdue({ records, members, onPay }: OverdueProps) {
   const [month, setMonth] = useState(() => latestMonth(records));
   const [selected, setSelected] = useState<OverdueRecord | null>(null);
   const [amount, setAmount] = useState<number | null>(null);
+
+  const memberName = (record: OverdueRecord) =>
+    members.find((member) => member.id === record.memberId)?.name ?? "ไม่พบสมาชิก";
 
   const monthRecords = records.filter((record) => record.month === month);
   const totalRemaining = monthRecords.reduce((sum, record) => sum + getRemaining(record), 0);
@@ -33,7 +38,7 @@ export default function Overdue({ records, onPay }: OverdueProps) {
   const confirmPayment = () => {
     if (!selected || amount === null || !isAmountValid) return;
     onPay(selected.id, amount);
-    message.success(`รับชำระ ${baht(amount)} จาก ${selected.memberName} แล้ว`);
+    message.success(`รับชำระ ${baht(amount)} จาก ${memberName(selected)} แล้ว`);
     setSelected(null);
   };
 
@@ -77,7 +82,7 @@ export default function Overdue({ records, onPay }: OverdueProps) {
               return (
                 <tr key={record.id}>
                   <td>
-                    <div className="overdue__member">{record.memberName}</div>
+                    <div className="overdue__member">{memberName(record)}</div>
                     <div className="overdue__items">{record.itemCount} รายการ</div>
                   </td>
                   <td className="overdue__total">{baht(record.total)}</td>
@@ -115,7 +120,7 @@ export default function Overdue({ records, onPay }: OverdueProps) {
         onOk={confirmPayment}
         onCancel={() => setSelected(null)}
       >
-        <p>{selected?.memberName}</p>
+        <p>{selected && memberName(selected)}</p>
         <p style={{ margin: "4px 0 16px" }}>ค้างชำระ {baht(selectedRemaining)}</p>
         <label htmlFor="overdue-amount">จำนวนเงินที่รับ (บาท)</label>
         <InputNumber
