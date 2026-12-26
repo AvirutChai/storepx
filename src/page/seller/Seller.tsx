@@ -18,7 +18,14 @@ import { mockMembers } from "../member/memberData";
 import Overdue from "../overdue/Overdue";
 import Products from "../product/Products";
 import { fromBackendProduct, mockProducts, type StoreProduct } from "../product/productData";
-import { countOverdue, mockOverdueRecords } from "../overdue/overdueData";
+import {
+  applyPayment,
+  buildOverdueRecords,
+  countOverdue,
+  type OverdueRecord,
+} from "../overdue/overdueData";
+import SaleHistory from "../history/SaleHistory";
+import { mockSales } from "../history/historyData";
 
 export default function Seller() {
   const [DateTimeNow] = useState(
@@ -33,14 +40,11 @@ export default function Seller() {
   const [active, setActive] = useState("ภาพรวม");
 
   const [members, setMembers] = useState(mockMembers);
-  const [overdueRecords, setOverdueRecords] = useState(mockOverdueRecords);
+  const [sales, setSales] = useState(mockSales);
+  const overdueRecords = buildOverdueRecords(sales);
 
-  const handleOverduePay = (id: number, amount: number) => {
-    setOverdueRecords((prev) =>
-      prev.map((record) =>
-        record.id === id ? { ...record, paid: record.paid + amount } : record
-      )
-    );
+  const handleOverduePay = (record: OverdueRecord, amount: number) => {
+    setSales((prev) => applyPayment(prev, record, amount));
   };
 
   const DtoUserName = members.map((member) => ({ value: member.name }));
@@ -166,8 +170,20 @@ export default function Seller() {
           `[โหมดจำลอง] ชำระเงินสำเร็จ! เงินทอน: ฿${(numCash - totalAmount).toLocaleString("th-TH")}`
         );
       }
+      setSales((prev) => [
+        ...prev,
+        {
+          id: Math.max(0, ...prev.map((sale) => sale.id)) + 1,
+          date: new Date().toLocaleDateString("sv-SE"), // YYYY-MM-DD ตามเวลาเครื่อง
+          memberId: members.find((member) => member.name === searchValue.trim())?.id,
+          items: cart.map((item) => ({ name: item.name, qty: item.qty })),
+          total: totalAmount,
+          paid: totalAmount,
+        },
+      ]);
       setCart([]);
       setCashReceived("");
+      handleResetSearch(); // ไม่ให้ชื่อผู้ซื้อค้างไปบิลถัดไป
     } catch (err: any) {
       message.error(`การชำระเงินขัดข้อง: ${err?.message || "กรุณาลองใหม่อีกครั้ง"}`);
     } finally {
@@ -331,6 +347,8 @@ type Period = "day" | "week" | "month" | "year";
             {active === "ค้างชำระ" && (
               <Overdue records={overdueRecords} members={members} onPay={handleOverduePay} />
             )}
+
+            {active === "ประวัติ" && <SaleHistory sales={sales} members={members} />}
 
             {active === "ภาพรวม" && (
               <div>

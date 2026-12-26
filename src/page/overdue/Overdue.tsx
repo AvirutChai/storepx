@@ -7,16 +7,22 @@ import "./Overdue.css";
 interface OverdueProps {
   records: OverdueRecord[];
   members: StoreMember[];
-  onPay: (id: number, amount: number) => void;
+  onPay: (record: OverdueRecord, amount: number) => void;
 }
 
 const baht = (value: number) => `฿${value.toLocaleString("th-TH")}`;
 
-const latestMonth = (records: OverdueRecord[]) =>
-  records.reduce((latest, record) => (record.month > latest ? record.month : latest), "");
+// เปิดมาที่เดือนล่าสุดที่ยังมียอดค้าง ถ้าไม่มีใครค้างให้ใช้เดือนล่าสุด
+const defaultMonth = (records: OverdueRecord[]) => {
+  const unpaid = records.filter((record) => getRemaining(record) > 0);
+  return (unpaid.length > 0 ? unpaid : records).reduce(
+    (latest, record) => (record.month > latest ? record.month : latest),
+    "",
+  );
+};
 
 export default function Overdue({ records, members, onPay }: OverdueProps) {
-  const [month, setMonth] = useState(() => latestMonth(records));
+  const [month, setMonth] = useState(() => defaultMonth(records));
   const [selected, setSelected] = useState<OverdueRecord | null>(null);
   const [amount, setAmount] = useState<number | null>(null);
 
@@ -37,7 +43,7 @@ export default function Overdue({ records, members, onPay }: OverdueProps) {
 
   const confirmPayment = () => {
     if (!selected || amount === null || !isAmountValid) return;
-    onPay(selected.id, amount);
+    onPay(selected, amount);
     message.success(`รับชำระ ${baht(amount)} จาก ${memberName(selected)} แล้ว`);
     setSelected(null);
   };

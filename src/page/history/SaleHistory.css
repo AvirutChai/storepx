@@ -1,0 +1,141 @@
+.history {
+  height: 93vh;
+  overflow-y: auto;
+  padding: 24px;
+  background: #eff3f8;
+  color: #1e293b;
+  font-family: 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
+}
+
+.history h1 {
+  margin-bottom: 20px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.history__box {
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(15, 42, 68, 0.12);
+}
+
+.history__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.history__member {
+  flex: 1 1 240px;
+}
+
+.history__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.history__tabs button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.history__tabs button[aria-pressed='true'] {
+  background: #0f2444;
+  color: #fff;
+}
+
+.history__table-box {
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.history table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.history th {
+  padding: 10px;
+  background: #eff3f8;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.history td {
+  height: 48px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+}
+
+.history__date,
+.history__status {
+  white-space: nowrap;
+}
+
+.history__items {
+  color: #64748b;
+}
+
+.history__strong,
+.history__green,
+.history__red {
+  font-weight: 600;
+}
+
+.history__green {
+  color: #10b981;
+}
+
+.history__red {
+  color: #ef4444;
+}
+
+.history__sign,
+.history__status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.history__sign {
+  background: #eff3f8;
+  color: #94a3b8;
+}
+
+.history__status--paid {
+  background: #e7f9f1;
+  color: #10b981;
+}
+
+.history__status--unpaid {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+.history__status--partial {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.history td.history__empty {
+  color: #64748b;
+  text-align: center;
+}
