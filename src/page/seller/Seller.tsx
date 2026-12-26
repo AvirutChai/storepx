@@ -25,7 +25,8 @@ import {
   type OverdueRecord,
 } from "../overdue/overdueData";
 import SaleHistory from "../history/SaleHistory";
-import { mockSales } from "../history/historyData";
+import { mockSales, toDateKey } from "../history/historyData";
+import Report from "../report/Report";
 
 export default function Seller() {
   const [DateTimeNow] = useState(
@@ -174,9 +175,14 @@ export default function Seller() {
         ...prev,
         {
           id: Math.max(0, ...prev.map((sale) => sale.id)) + 1,
-          date: new Date().toLocaleDateString("sv-SE"), // YYYY-MM-DD ตามเวลาเครื่อง
+          date: toDateKey(new Date()),
           memberId: members.find((member) => member.name === searchValue.trim())?.id,
-          items: cart.map((item) => ({ name: item.name, qty: item.qty })),
+          items: cart.map((item) => ({
+            name: item.name,
+            qty: item.qty,
+            price: item.price,
+            cost: products.find((product) => product.id === item.id)?.cost ?? 0,
+          })),
           total: totalAmount,
           paid: totalAmount,
         },
@@ -349,6 +355,10 @@ type Period = "day" | "week" | "month" | "year";
             )}
 
             {active === "ประวัติ" && <SaleHistory sales={sales} members={members} />}
+
+            {active === "รายงาน" && (
+              <Report sales={sales} products={products} members={members} />
+            )}
 
             {active === "ภาพรวม" && (
               <div>
