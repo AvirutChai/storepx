@@ -20,6 +20,15 @@ export const toDateKey = (date: Date) => date.toLocaleDateString("sv-SE");
 
 export type SaleStatus = "paid" | "unpaid" | "partial";
 
+export const STATUS_LABELS: Record<SaleStatus, string> = {
+  paid: "ชำระแล้ว",
+  unpaid: "ค้างชำระ",
+  partial: "บางส่วน",
+};
+
+export const sortByNewest = (sales: SaleRecord[]) =>
+  [...sales].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
 export const getSaleStatus = ({ total, paid }: SaleRecord): SaleStatus => {
   if (paid >= total) return "paid";
   return paid > 0 ? "partial" : "unpaid";

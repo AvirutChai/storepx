@@ -10,8 +10,8 @@ export default function Login() {
         navigate('/RegisterPage');
     }
 
-    const handleSellerPage = () => {
-        navigate('/SellerPage');
+    const handleOverviewPage = () => {
+        navigate('/OverViewPage');
     }
 
     const onFinish = (values: any) => {
@@ -55,7 +55,7 @@ export default function Login() {
                 </Form.Item> */}
 
                 <Form.Item style={{marginTop:30}}>
-                    <Button onClick={handleSellerPage} block type="primary" htmlType="submit" style={{marginBottom:10}}>
+                    <Button onClick={handleOverviewPage} block type="primary" htmlType="submit" style={{marginBottom:10}}>
                         เข้าสู่ระบบ
                     </Button>
                      ยังไม่มีบัญชีใช่ไหม<a onClick={handleRegisterPage} style={{marginLeft:5}}>สมัครสมาชิก!!</a>

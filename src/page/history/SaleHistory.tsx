@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Select } from "antd";
-import type { StoreMember } from "../member/memberData";
-import { getSaleStatus, type SaleRecord, type SaleStatus } from "./historyData";
+import { getMemberName, type StoreMember } from "../member/memberData";
+import {
+  getSaleStatus,
+  sortByNewest,
+  STATUS_LABELS,
+  type SaleRecord,
+  type SaleStatus,
+} from "./historyData";
 import "./SaleHistory.css";
 
 interface SaleHistoryProps {
@@ -10,12 +16,6 @@ interface SaleHistoryProps {
 }
 
 type StatusFilter = "all" | SaleStatus;
-
-const STATUS_LABELS: Record<SaleStatus, string> = {
-  paid: "ชำระแล้ว",
-  unpaid: "ค้างชำระ",
-  partial: "บางส่วน",
-};
 
 const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: "all", label: "ทั้งหมด" },
@@ -33,15 +33,9 @@ export default function SaleHistory({ sales, members }: SaleHistoryProps) {
   const [memberId, setMemberId] = useState(ALL_MEMBERS);
   const [status, setStatus] = useState<StatusFilter>("all");
 
-  const memberName = (id?: number) =>
-    id === undefined
-      ? "ลูกค้าทั่วไป"
-      : (members.find((member) => member.id === id)?.name ?? "ไม่พบสมาชิก");
-
-  const visibleSales = sales
+  const visibleSales = sortByNewest(sales)
     .filter((sale) => memberId === ALL_MEMBERS || sale.memberId === memberId)
-    .filter((sale) => status === "all" || getSaleStatus(sale) === status)
-    .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+    .filter((sale) => status === "all" || getSaleStatus(sale) === status);
 
   return (
     <div className="history">
@@ -93,7 +87,7 @@ export default function SaleHistory({ sales, members }: SaleHistoryProps) {
               return (
                 <tr key={sale.id}>
                   <td className="history__date">{sale.date}</td>
-                  <td className="history__strong">{memberName(sale.memberId)}</td>
+                  <td className="history__strong">{getMemberName(members, sale.memberId)}</td>
                   <td className="history__items">
                     {sale.items.map((item) => `${item.name} ×${item.qty}`).join(", ")}
                   </td>

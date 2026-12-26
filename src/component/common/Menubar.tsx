@@ -3,9 +3,9 @@ const menuItems = [
   { name: "ภาพรวม", icon: "⭐" },
   { name: "ขายสินค้า", icon: "🛒" },
   { name: "สินค้า", icon: "📦" },
-  { name: "สมาชิก", icon: "👥" },
-  { name: "ค้างชำระ", icon: "💳" },
-  { name: "ประวัติ", icon: "📄" },
+  // { name: "สมาชิก", icon: "👥" },
+  // { name: "ค้างชำระ", icon: "💳" },
+  // { name: "ประวัติ", icon: "📄" },
   { name: "รายงาน", icon: "📈" },
 ];
 

@@ -60,14 +60,33 @@
   overflow-x: auto;
 }
 
-.history table {
+.history__recent {
+  margin-top: 16px;
+  padding: 24px;
+}
+
+.history__recent h2 {
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.history__scroll {
+  overflow-x: auto;
+}
+
+.history__box table {
   width: 100%;
-  min-width: 900px;
+  min-width: 620px;
   border-collapse: collapse;
   text-align: left;
 }
 
-.history th {
+.history__table-box table {
+  min-width: 900px;
+}
+
+.history__box th {
   padding: 10px;
   background: #eff3f8;
   color: #64748b;
@@ -76,7 +95,7 @@
   white-space: nowrap;
 }
 
-.history td {
+.history__box td {
   height: 48px;
   padding: 8px 10px;
   border-bottom: 1px solid #e2e8f0;
@@ -135,7 +154,7 @@
   color: #b45309;
 }
 
-.history td.history__empty {
+.history__box td.history__empty {
   color: #64748b;
   text-align: center;
 }
