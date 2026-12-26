@@ -22,11 +22,18 @@ import {
   applyPayment,
   buildOverdueRecords,
   countOverdue,
+  getRemaining,
   type OverdueRecord,
 } from "../overdue/overdueData";
 import SaleHistory from "../history/SaleHistory";
 import { mockSales, toDateKey } from "../history/historyData";
 import Report from "../report/Report";
+import {
+  getBestSellers,
+  getMonthlySummaries,
+  getPeriodSummaries,
+  type PeriodKey,
+} from "../report/reportData";
 
 export default function Seller() {
   const [DateTimeNow] = useState(
@@ -214,39 +221,25 @@ export default function Seller() {
 
 
   
-type Period = "day" | "week" | "month" | "year";
- 
-  const PERIODS: { key: Period; label: string }[] = [
+  const PERIODS: { key: PeriodKey; label: string }[] = [
     { key: "day", label: "วันนี้" },
     { key: "week", label: "สัปดาห์" },
     { key: "month", label: "เดือนนี้" },
     { key: "year", label: "ปีนี้" },
   ];
  
-  // ---- ข้อมูลตัวอย่าง: เปลี่ยนเป็นข้อมูลจริงจาก API / state ของคุณ ----
+  // ตัวเลขหน้าภาพรวม คำนวณจากประวัติการขายชุดเดียวกับหน้ารายงาน
+  const now = new Date();
   const DATA = {
-    summary: {
-      day: { revenue: 0, profit: 0 },
-      week: { revenue: 44, profit: -60 },
-      month: { revenue: 270, profit: -264 },
-      year: { revenue: 314, profit: -310 },
-    } as Record<Period, { revenue: number; profit: number }>,
-    debt: { total: 449, count: 3 },
-    monthly: [
-      { label: "ม.ค.", value: 0 },
-      { label: "ก.พ.", value: 0 },
-      { label: "มี.ค.", value: 0 },
-      { label: "เม.ย.", value: 0 },
-      { label: "พ.ค.", value: 44 },
-      { label: "มิ.ย.", value: 270 },
-    ],
-    topProducts: [
-      { name: "โค้ก 325ml", qty: 10 },
-      { name: "น้ำดื่ม 600ml", qty: 8 },
-      { name: "มาม่าต้มยำ", qty: 7 },
-      { name: "บุหรี่ธรรมดา", qty: 5 },
-      { name: "น้ำแข็ง 1kg", qty: 2 },
-    ],
+    summary: getPeriodSummaries(sales, now),
+    debt: {
+      total: overdueRecords.reduce((sum, record) => sum + getRemaining(record), 0),
+      count: countOverdue(overdueRecords),
+    },
+    monthly: getMonthlySummaries(sales, now)
+      .slice(-6)
+      .map((month) => ({ label: month.label, value: month.revenue })),
+    topProducts: getBestSellers(sales).slice(0, 5),
   };
  
   const C = {
@@ -267,7 +260,7 @@ type Period = "day" | "week" | "month" | "year";
     boxShadow: "0 1px 3px rgba(15,36,68,.08)",
   };
  
-  const [dashPeriod, setDashPeriod] = useState<Period>("month");
+  const [dashPeriod, setDashPeriod] = useState<PeriodKey>("month");
  
   // inline ใช้ media query ไม่ได้ จึงอ่านความกว้างหน้าจอเอง
   const [width, setWidth] = useState(
@@ -279,7 +272,8 @@ type Period = "day" | "week" | "month" | "year";
     return () => window.removeEventListener("resize", onResize);
   }, []);
  
-  const { revenue, profit } = DATA.summary[dashPeriod];
+  const { revenue = 0, profit = 0 } =
+    DATA.summary.find((period) => period.key === dashPeriod) ?? {};
   const statCols = width <= 700 ? 1 : width <= 1200 ? 2 : 4;
   const panelCols = width <= 1100 ? 1 : 2;
   const maxMonthly = Math.max(...DATA.monthly.map((m) => m.value), 1);

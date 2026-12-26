@@ -27,7 +27,12 @@ export const summarizeProfit = (sales: SaleRecord[]): ProfitSummary => {
   return { revenue, cost, profit: revenue - cost };
 };
 
-export const getPeriodSummaries = (sales: SaleRecord[], now: Date) => {
+export type PeriodKey = "day" | "week" | "month" | "year";
+
+export const getPeriodSummaries = (
+  sales: SaleRecord[],
+  now: Date,
+): (ProfitSummary & { key: PeriodKey; label: string })[] => {
   const today = toDateKey(now);
   const daysFromMonday = (now.getDay() + 6) % 7;
   const monday = toDateKey(
@@ -37,10 +42,10 @@ export const getPeriodSummaries = (sales: SaleRecord[], now: Date) => {
     summarizeProfit(sales.filter((sale) => isInPeriod(sale.date)));
 
   return [
-    { label: "วันนี้", ...summarize((date) => date === today) },
-    { label: "สัปดาห์นี้", ...summarize((date) => date >= monday && date <= today) },
-    { label: "เดือนนี้", ...summarize((date) => date.startsWith(today.slice(0, 7))) },
-    { label: "ปีนี้", ...summarize((date) => date.startsWith(today.slice(0, 4))) },
+    { key: "day", label: "วันนี้", ...summarize((date) => date === today) },
+    { key: "week", label: "สัปดาห์นี้", ...summarize((date) => date >= monday && date <= today) },
+    { key: "month", label: "เดือนนี้", ...summarize((date) => date.startsWith(today.slice(0, 7))) },
+    { key: "year", label: "ปีนี้", ...summarize((date) => date.startsWith(today.slice(0, 4))) },
   ];
 };
 
