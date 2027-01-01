@@ -55,6 +55,7 @@
 .products__table-box {
   padding: 20px;
   overflow-x: auto;
+  contain: inline-size; /* ตารางกว้างให้เลื่อนในกรอบ ไม่ดันทั้งหน้า */
 }
 
 .products table {
@@ -77,6 +78,27 @@
   padding: 8px 14px;
   border-bottom: 1px solid #e2e8f0;
   font-size: 14px;
+}
+
+.products__name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.product-image {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background: #eff3f8;
+  object-fit: contain;
+}
+
+.products__image {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
 }
 
 .products__strong,

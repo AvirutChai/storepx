@@ -1,17 +1,29 @@
 import { LockOutlined, UserOutlined } from '@ant-design/icons'
-import { Button, Form, Input } from 'antd'
+import { Button, Form, Input, message } from 'antd'
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AuthAPI, authErrorText, type Credentials } from '../../api/agent';
 
 export default function Register() {
 
     const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleLoginPage = () => {
         navigate('/LoginPage');
     }
 
-        const onFinish = (values: any) => {
-        console.log('Finish:', values);
+    const onFinish = async (values: Credentials) => {
+        setIsLoading(true);
+        try {
+            await AuthAPI.register(values);
+            message.success('สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ');
+            navigate('/LoginPage');
+        } catch (err) {
+            message.error(authErrorText(err));
+        } finally {
+            setIsLoading(false);
+        }
     };
 
   return (
@@ -35,7 +47,7 @@ export default function Register() {
                 </Form.Item>
                 <Form.Item
                     name="password"
-                    rules={[{ required: true, message: 'กรุณากรอกรหัสผ่าน' }]}
+                    rules={[{ required: true, message: 'กรุณากรอกรหัสผ่าน' }, { min: 8, message: 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร' }]}
                     style={{width:300,marginBottom:35}}
                 >
                     <Input prefix={<LockOutlined />} type="password" placeholder="รหัสผ่าน" />
@@ -50,7 +62,7 @@ export default function Register() {
                 </Form.Item> */}
 
                 <Form.Item style={{marginTop:30}}>
-                    <Button block type="primary" htmlType="submit" style={{marginBottom:10}}>
+                    <Button loading={isLoading} block type="primary" htmlType="submit" style={{marginBottom:10}}>
                         สมัครสมาชิก
                     </Button>
                      มีบัญชีอยู่แล้วใช่ไหม<a onClick={handleLoginPage} style={{marginLeft:5}}>เข้าสู่ระบบ!!</a>

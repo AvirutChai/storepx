@@ -1,3 +1,5 @@
+import type { BackendSale } from "../../api/agent";
+
 export interface SaleItem {
   name: string;
   qty: number;
@@ -18,6 +20,22 @@ export interface SaleRecord {
 /** วันที่ตามเวลาเครื่อง รูปแบบ YYYY-MM-DD */
 export const toDateKey = (date: Date) => date.toLocaleDateString("sv-SE");
 
+export const fromBackendSale = (sale: BackendSale): SaleRecord => {
+  const soldAt = new Date(sale.createdAt);
+  return {
+    id: soldAt.getTime(), // เลขบิลจาก Backend เป็นข้อความ จึงใช้เวลาขายแทนเพื่อให้เรียงบิลได้
+    date: toDateKey(soldAt),
+    items: sale.items.map((item) => ({
+      name: item.name,
+      qty: item.qty,
+      price: Number(item.sellPrice),
+      cost: Number(item.unitCost),
+    })),
+    total: Number(sale.total),
+    paid: Number(sale.total), // Backend ยังไม่มีการขายเชื่อ
+  };
+};
+
 export type SaleStatus = "paid" | "unpaid" | "partial";
 
 export const STATUS_LABELS: Record<SaleStatus, string> = {
@@ -34,7 +52,7 @@ export const getSaleStatus = ({ total, paid }: SaleRecord): SaleStatus => {
   return paid > 0 ? "partial" : "unpaid";
 };
 
-// ข้อมูลตัวอย่างตามแบบใน Figma ใช้จนกว่า Backend จะมี API ประวัติการขาย
+// ข้อมูลตัวอย่างตามแบบใน Figma ใช้เมื่อเชื่อมต่อ Backend ไม่ได้
 // หน้าค้างชำระและหน้าสมาชิกคำนวณยอดจากรายการชุดนี้
 export const mockSales: SaleRecord[] = [
   {

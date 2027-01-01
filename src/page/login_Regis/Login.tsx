@@ -1,21 +1,33 @@
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Form, Input } from 'antd'
+import { Button, Form, Input, message } from 'antd'
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AuthAPI, authErrorText, type Credentials } from '../../api/agent';
 
 export default function Login() {
 
     const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState(false);
+    const [canRegister, setCanRegister] = useState(false);
+
+    useEffect(() => {
+        AuthAPI.canRegister().then(setCanRegister).catch(() => setCanRegister(false));
+    }, []);
 
     const handleRegisterPage = () => {
         navigate('/RegisterPage');
     }
 
-    const handleOverviewPage = () => {
-        navigate('/OverViewPage');
-    }
-
-    const onFinish = (values: any) => {
-        console.log('Finish:', values);
+    const onFinish = async (values: Credentials) => {
+        setIsLoading(true);
+        try {
+            await AuthAPI.login(values);
+            navigate('/OverViewPage');
+        } catch (err) {
+            message.error(authErrorText(err));
+        } finally {
+            setIsLoading(false);
+        }
     };
 
 
@@ -55,10 +67,12 @@ export default function Login() {
                 </Form.Item> */}
 
                 <Form.Item style={{marginTop:30}}>
-                    <Button onClick={handleOverviewPage} block type="primary" htmlType="submit" style={{marginBottom:10}}>
+                    <Button loading={isLoading} block type="primary" htmlType="submit" style={{marginBottom:10}}>
                         เข้าสู่ระบบ
                     </Button>
-                     ยังไม่มีบัญชีใช่ไหม<a onClick={handleRegisterPage} style={{marginLeft:5}}>สมัครสมาชิก!!</a>
+                    {canRegister && (
+                        <>ยังไม่มีบัญชีใช่ไหม<a onClick={handleRegisterPage} style={{marginLeft:5}}>สมัครสมาชิก!!</a></>
+                    )}
                 </Form.Item>
             </Form>
         </div>

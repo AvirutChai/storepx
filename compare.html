@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="th"><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:1640px;background:#f3f5f4;color:#17211f;font:25px/1.5 "Leelawadee UI",Tahoma,sans-serif;padding:60px 70px}
+h1{font-size:54px;line-height:1.25}
+.sub{font-size:27px;color:#4b5a56;margin-top:8px}
+code{font-family:Consolas,"Leelawadee UI",monospace;font-size:.95em}
+.bug{background:#17211f;color:#fff;padding:24px 32px;margin:32px 0 34px;border-radius:8px}
+.bug code{color:#ffb4a3;font-size:25px}
+.g{display:grid;grid-template-columns:1fr 1fr;column-gap:60px}
+h2{font-size:34px;padding-bottom:12px;border-bottom:5px solid}
+.a{color:#b23a20}.b{color:#08705a}
+.s{min-height:158px;padding:20px 0;border-bottom:1px solid #c8d0cd}
+.s b{font-size:28px;display:block}
+.r{padding:26px 30px;margin-top:30px;border-radius:8px;color:#fff}
+.r .n{font-size:66px;font-weight:700;line-height:1.2}
+.ra{background:#b23a20}.rb{background:#08705a}
+.f{margin-top:36px}.f b{font-size:28px;display:block}
+.note{margin-top:30px;font-size:20px;color:#4b5a56}
+</style>
+<h1>บั๊กเดียวกัน มีกับไม่มีสกิล systematic-debugging</h1>
+<div class="sub">กฎหลักของสกิล: ห้ามแก้ จนกว่าจะหาต้นเหตุเจอ</div>
+<div class="bug">ตัวอย่าง: หน้าตะกร้าสินค้าพัง สินค้าราคา 590 บาท<br><code>TypeError: Cannot read properties of undefined (reading 'price')</code></div>
+<div class="g">
+<h2 class="a">ไม่มีสกิล: เดาแล้วแก้</h2><h2 class="b">มีสกิล: หาต้นเหตุก่อนแก้</h2>
+<div class="s"><b>แก้ตรงบรรทัดที่พังทันที</b>ใส่ <code>item.product?.price</code><br>error หาย แต่ยอดรวมกลายเป็น <code>NaN</code></div>
+<div class="s"><b>1. หาต้นเหตุ</b>อ่าน error ทำให้พังซ้ำ ดู git diff<br>พบว่า API ไม่ส่ง <code>product</code> มาตั้งแต่ commit ล่าสุด</div>
+<div class="s"><b>แปะทับอีกชั้น</b>ใส่ <code>?? 0</code> ต่อท้าย<br><code>NaN</code> หาย หน้าเว็บเปิดได้</div>
+<div class="s"><b>2. เทียบกับจุดที่ยังทำงาน</b>หน้าออเดอร์ปกติดี เพราะ query มี <code>include: product</code><br>แต่ query ของตะกร้าไม่มี</div>
+<div class="s"><b>ไม่เห็น error ก็บอกว่าเสร็จ</b>ไม่ได้ถามว่าทำไม <code>product</code> ถึงหายไป</div>
+<div class="s"><b>3. ตั้งสมมติฐานเดียว แล้วลอง</b>“พังเพราะ <code>include</code> ถูกลบ”<br>ใส่คืนบรรทัดเดียว ราคากลับมา ยืนยันได้</div>
+<div class="s"><b>ไม่มีเทสต์กันไว้</b>บั๊กจริงยังอยู่ แค่มองไม่เห็นแล้ว</div>
+<div class="s"><b>4. แก้จริง พร้อมเทสต์</b>เขียนเทสต์ที่พังก่อน แก้จุดเดียว<br>แล้วรันเทสต์ทั้งหมดให้ผ่าน</div>
+<div class="r ra">ลูกค้าเห็นยอดรวม<div class="n">0 บาท</div>อาการหาย แต่ต้นเหตุยังอยู่</div>
+<div class="r rb">ลูกค้าเห็นยอดรวม<div class="n">590 บาท</div>ต้นเหตุถูกแก้ และมีเทสต์กันพังซ้ำ</div>
+<div class="f"><b>เบรกสำคัญของสกิล</b>แก้ไม่หายครบ 3 ครั้ง ให้หยุด แล้วคุยกับคนเรื่องโครงสร้างระบบ ห้ามลองครั้งที่ 4 เอง</div>
+<div class="f"><b>สิ่งที่ต้องแลก</b>ช่วงแรกช้ากว่า เพราะต้องสืบก่อนแก้ และใช้ token อ่านสกิลเพิ่ม</div>
+</div>
+<div class="note">ตัวอย่างสมมติเพื่ออธิบาย ไม่ใช่ผลทดสอบจริง และไม่มีสกิลก็ไม่ได้แปลว่าจะเดาทุกครั้ง<br>ขั้นตอนอ้างอิงจาก SKILL.md ใน github.com/obra/superpowers</div>
+</html>

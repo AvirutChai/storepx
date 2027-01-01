@@ -7,14 +7,28 @@ import {
   DisconnectOutlined,
 } from "@ant-design/icons";
 import { Select, message, Spin, Tooltip, Tag } from "antd";
-import { ProductAPI, SaleAPI, PaymentMethod } from "../../api/agent";
+import { SaleAPI, PaymentMethod } from "../../api/agent";
 import { mockMembers } from "../member/memberData";
-import { fromBackendProduct, mockProducts, type StoreProduct } from "../product/productData";
-import { mockSales, toDateKey } from "../history/historyData";
+import { ProductImage } from "../product/ProductImage";
+import {
+  loadCatalog,
+  mockCategories,
+  mockProducts,
+  type ProductCategory,
+  type StoreProduct,
+} from "../product/productData";
+import { toDateKey, type SaleRecord } from "../history/historyData";
+import "./Seller.css";
 
-export const Seller = () => {
+const ALL_CATEGORIES = 0;
+
+interface SellerProps {
+  /** เรียกหลังขายสำเร็จ จะส่งบิลมาด้วยเฉพาะโหมดจำลอง */
+  onSold?: (mockSale?: Omit<SaleRecord, "id">) => void;
+}
+
+export const Seller = ({ onSold }: SellerProps) => {
   const [members] = useState(mockMembers);
-  const [, setSales] = useState(mockSales);
 
   const DtoUserName = members.map((member) => ({ value: member.name }));
   const [searchValue, setSearchValue] = useState("");
@@ -30,6 +44,8 @@ export const Seller = () => {
   };
 
   const [products, setProducts] = useState<StoreProduct[]>(mockProducts);
+  const [categories, setCategories] = useState<ProductCategory[]>(mockCategories);
+  const [categoryId, setCategoryId] = useState(ALL_CATEGORIES);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [isBackendConnected, setIsBackendConnected] = useState<boolean | null>(null);
 
@@ -38,17 +54,25 @@ export const Seller = () => {
   const [cashReceived, setCashReceived] = useState<number | string>("");
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
+  const showCatalog = (catalog: { products: StoreProduct[]; categories: ProductCategory[] }) => {
+    setProducts(catalog.products);
+    setCategories(catalog.categories);
+    // หมวดที่เลือกไว้อาจไม่มีแล้ว
+    setCategoryId((prev) => (catalog.categories.some(({ id }) => id === prev) ? prev : ALL_CATEGORIES));
+  };
+
   // Function to load products from Backend API
   const loadProducts = async () => {
     setIsLoadingProducts(true);
     try {
-      const data = await ProductAPI.getAll();
-      setProducts(data.map(fromBackendProduct));
+      showCatalog(await loadCatalog());
       setIsBackendConnected(true);
     } catch (err) {
       console.warn("Backend API not reachable or error, using mock data:", err);
       // อยู่โหมดจำลองอยู่แล้ว ให้คงข้อมูลที่แก้ไขไว้
-      if (isBackendConnected) setProducts(mockProducts);
+      if (isBackendConnected) {
+        showCatalog({ products: mockProducts, categories: mockCategories });
+      }
       setIsBackendConnected(false);
     } finally {
       setIsLoadingProducts(false);
@@ -133,15 +157,12 @@ export const Seller = () => {
           `ชำระเงินสำเร็จ! เงินทอน: ฿${(numCash - totalAmount).toLocaleString("th-TH")}`
         );
         await loadProducts(); // Refresh stock
+        onSold?.();
       } else {
         message.success(
           `[โหมดจำลอง] ชำระเงินสำเร็จ! เงินทอน: ฿${(numCash - totalAmount).toLocaleString("th-TH")}`
         );
-      }
-      setSales((prev) => [
-        ...prev,
-        {
-          id: Math.max(0, ...prev.map((sale) => sale.id)) + 1,
+        onSold?.({
           date: toDateKey(new Date()),
           memberId: members.find((member) => member.name === searchValue.trim())?.id,
           items: cart.map((item) => ({
@@ -152,8 +173,8 @@ export const Seller = () => {
           })),
           total: totalAmount,
           paid: totalAmount,
-        },
-      ]);
+        });
+      }
       setCart([]);
       setCashReceived("");
       handleResetSearch(); // ไม่ให้ชื่อผู้ซื้อค้างไปบิลถัดไป
@@ -166,14 +187,12 @@ export const Seller = () => {
 
   const { Option } = Select;
 
-  const categories = [
-    { id: 0, name: "ทั้งหมด" },
-    { id: 1, name: "เครื่องดื่ม" },
-    { id: 2, name: "อาหาร" },
-    { id: 3, name: "ของใช้" },
-  ];
-
-  const [category, setCategory] = useState(0);
+  const visibleProducts = products.filter(
+    (item) =>
+      (categoryId === ALL_CATEGORIES || item.categoryId === categoryId) &&
+      item.name.toLowerCase().includes(searchProduct.toLowerCase()),
+  );
+  const hasImages = products.some((item) => item.image);
 
   const [isSelected, setIsSelected] = useState(false);
  
@@ -234,11 +253,11 @@ export const Seller = () => {
                 }}
               >
                 <Select
-                  value={category}
-                  onChange={(value) => setCategory(value)}
+                  value={categoryId}
+                  onChange={(value) => setCategoryId(value)}
                   style={{ width: "100%" }}
                 >
-                  {categories.map((item) => (
+                  {[{ id: ALL_CATEGORIES, name: "ทั้งหมด" }, ...categories].map((item) => (
                     <Option key={item.id} value={item.id}>
                       {item.name}
                     </Option>
@@ -304,93 +323,39 @@ export const Seller = () => {
               </Tooltip>
             </div>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(4, 1fr)",
-                gap: 20,
-                backgroundColor: "#ffffff",
-                borderRadius: 10,
-                width: 700,
-                marginLeft: 40,
-                marginTop: 25,
-                padding: 30,
-                border: "1px solid #c2c2c2",
-                boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
-                minHeight: 250,
-                maxHeight: 400,
-                overflowY: "auto",
-              }}
-            >
+            <div className="seller__products">
               {isLoadingProducts ? (
-                <div
-                  style={{
-                    gridColumn: "span 4",
-                    textAlign: "center",
-                    padding: 40,
-                  }}
-                >
-                  <Spin tip="กำลังโหลดสินค้าจาก API..." />
+                <div className="seller__message">
+                  <Spin description="กำลังโหลดสินค้าจาก API..." />
+                </div>
+              ) : visibleProducts.length === 0 ? (
+                <div className="seller__message">
+                  {products.length === 0 ? "ยังไม่มีสินค้า" : "ไม่พบสินค้าที่ค้นหา"}
                 </div>
               ) : (
-                products
-                  .filter((item) =>
-                    item.name
-                      .toLowerCase()
-                      .includes(searchProduct.toLowerCase()),
-                  )
-                  .map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => addToCart(item)}
-                      style={{
-                        backgroundColor: "#e9edf2",
-                        borderRadius: 15,
-                        padding: 15,
-                        cursor: "pointer",
-                        transition: "0.2s",
-                        boxShadow: "0 4px 10px rgba(0,0,0,0.05)",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                        opacity: item.stock <= 0 ? 0.6 : 1,
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.transform = "scale(1.03)";
-                        e.currentTarget.style.backgroundColor = "#dbeafe";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.transform = "scale(1)";
-                        e.currentTarget.style.backgroundColor = "#e9edf2";
-                      }}
+                visibleProducts.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="seller__card"
+                    title={item.name}
+                    disabled={item.stock <= 0}
+                    onClick={() => addToCart(item)}
+                  >
+                    {hasImages && (
+                      <ProductImage key={item.image} src={item.image} className="seller__image" />
+                    )}
+                    <span className="seller__name">{item.name}</span>
+                    <span className="seller__price">฿{item.price.toLocaleString("th-TH")}</span>
+                    <span
+                      className={
+                        item.stock > 0 ? "seller__stock" : "seller__stock seller__stock--empty"
+                      }
                     >
-                      <p
-                        style={{ margin: 0, fontWeight: "bold", fontSize: 16 }}
-                      >
-                        {item.name}
-                      </p>
-
-                      <p
-                        style={{
-                          margin: "5px 0",
-                          fontSize: 18,
-                          fontWeight: "bold",
-                          color: "#1e3a5f",
-                        }}
-                      >
-                        ฿{item.price}
-                      </p>
-
-                      <p
-                        style={{
-                          margin: 0,
-                          color: item.stock > 0 ? "#6b7280" : "#ef4444",
-                        }}
-                      >
-                        {item.stock > 0 ? `คงเหลือ ${item.stock}` : "สินค้าหมด"}
-                      </p>
-                    </div>
-                  ))
+                      {item.stock > 0 ? `คงเหลือ ${item.stock}` : "สินค้าหมด"}
+                    </span>
+                  </button>
+                ))
               )}
             </div>
           </div>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ร้านแก้ว</title>
+<style>
+body{font:18px/1.5 "Leelawadee UI",sans-serif;max-width:640px;margin:40px auto;padding:0 20px;color:#1d2433;background:#f6f7f9}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #d5d9e0}
+button{font:inherit;padding:8px 16px;border:0;border-radius:6px;background:#274690;color:#fff;cursor:pointer}
+input{font:inherit;padding:8px;border:1px solid #9aa3b2;border-radius:6px;width:160px}
+#total{font-size:28px;font-weight:700}
+</style></head><body>
+<h1>ร้านแก้ว</h1>
+<div id="products"></div>
+<h2>ตะกร้า</h2>
+<div id="cart" data-testid="cart"></div>
+<div class="row"><label>โค้ดส่วนลด <input id="code"></label><button id="apply">ใช้โค้ด</button></div>
+<p id="msg" role="status"></p>
+<div class="row"><span>ยอดรวม</span><span id="total" data-testid="total">0 บาท</span></div>
+<script>
+const products = [{ id: 1, name: 'แก้วเซรามิก', price: 200 }, { id: 2, name: 'แก้วใส', price: 100 }];
+let cart = [], discount = 0;
+const $ = (id) => document.getElementById(id);
+function render() {
+  $('cart').innerHTML = cart.map((p, i) => `<div class="row"><span>${p.name}</span><button data-i="${i}" aria-label="ลบ ${p.name}">ลบ</button></div>`).join('') || '<p>ตะกร้าว่าง</p>';
+  const sum = cart.reduce((t, p) => t + p.price, 0);
+  $('total').textContent = `${sum - sum * discount / 100} บาท`;
+}
+// วาดสินค้าหลังโหลด จึงหาปุ่มจาก HTML ตรงๆ ไม่เจอ
+setTimeout(() => {
+  $('products').innerHTML = products.map((p) => `<div class="row"><span>${p.name} ${p.price} บาท</span><button data-id="${p.id}" aria-label="หยิบ ${p.name}">หยิบใส่ตะกร้า</button></div>`).join('');
+}, 150);
+$('products').onclick = (e) => { const p = products.find((x) => x.id == e.target.dataset.id); if (p) { cart.push(p); render(); } };
+$('cart').onclick = (e) => {
+  if (e.target.dataset.i === undefined) return;
+  cart.splice(e.target.dataset.i, 1);
+  console.log('เหลือชิ้นแรก: ' + cart[0].name);
+  render();
+};
+$('apply').onclick = () => {
+  if ($('code').value === 'SAVE10') { discount += 10; $('msg').textContent = 'ใช้โค้ดแล้ว ลด 10%'; } else { $('msg').textContent = 'โค้ดไม่ถูกต้อง'; }
+  render();
+};
+render();
+</script></body></html>

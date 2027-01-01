@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import RequireLogin from './component/common/RequireLogin'
 import FirstPage from './page/FirstPage'
 import Layout from './page/Layout'
 import Login from './page/login_Regis/Login'
@@ -13,8 +14,8 @@ export default function App() {
         <Route path='/LoginPage' element={<Login/>}/>
         <Route path='/RegisterPage' element={<Register/>}/>
         <Route path='/LayoutPage' element={<Layout/>}/>
-        <Route path='/SellerPage' element={<Seller/>}/>
-        <Route path='/OverViewPage' element={<Overview/>}/>
+        <Route path='/SellerPage' element={<RequireLogin><Seller/></RequireLogin>}/>
+        <Route path='/OverViewPage' element={<RequireLogin><Overview/></RequireLogin>}/>
     </Routes>
   )
 }

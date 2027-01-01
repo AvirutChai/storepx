@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
-import { Input, Tooltip, message } from "antd";
+import { Input, message } from "antd";
 import { ProductAPI, ReStockAPI } from "../../api/agent";
 import {
   ProductDialog,
@@ -7,11 +7,13 @@ import {
   type ProductFormValues,
   type StockFormValues,
 } from "./ProductDialogs";
-import type { StoreProduct } from "./productData";
+import { ProductImage } from "./ProductImage";
+import type { ProductCategory, StoreProduct } from "./productData";
 import "./Products.css";
 
 interface ProductsProps {
   products: StoreProduct[];
+  categories: ProductCategory[];
   setProducts: Dispatch<SetStateAction<StoreProduct[]>>;
   /** null = กำลังตรวจสอบการเชื่อมต่อ */
   isBackendConnected: boolean | null;
@@ -31,6 +33,7 @@ const errorText = (err: unknown) => (err instanceof Error ? err.message : "ก�
 
 export default function Products({
   products,
+  categories,
   setProducts,
   isBackendConnected,
   onReload,
@@ -56,17 +59,30 @@ export default function Products({
       prev.map((product) => (product.id === id ? { ...product, ...changes } : product))
     );
 
-  const addProduct = async (values: ProductFormValues) => {
+  const categoryName = (categoryId: number) =>
+    categories.find(({ id }) => id === categoryId)?.name;
+
+  const addProduct = async ({ image, ...values }: ProductFormValues) => {
     if (!isOnline) {
       setProducts((prev) => [
         ...prev,
-        { ...values, id: Math.max(0, ...prev.map((product) => product.id)) + 1 },
+        {
+          ...values,
+          id: Math.max(0, ...prev.map((product) => product.id)) + 1,
+          category: categoryName(values.categoryId),
+          image: image && URL.createObjectURL(image),
+        },
       ]);
       message.success(`เพิ่ม ${values.name} แล้ว`);
       return;
     }
 
-    const created = await ProductAPI.create({ name: values.name, sellPrice: values.price });
+    const created = await ProductAPI.create({
+      name: values.name,
+      categoryId: values.categoryId,
+      sellPrice: values.price,
+      image,
+    });
     try {
       // Backend เก็บต้นทุนและสต็อกผ่านการรับสินค้าเข้าเท่านั้น
       if (values.stock > 0) {
@@ -86,11 +102,16 @@ export default function Products({
 
   const editProduct = async (product: StoreProduct, values: ProductFormValues) => {
     if (isOnline) {
-      await ProductAPI.update(product.id, { name: values.name, sellPrice: values.price });
+      await ProductAPI.update(product.id, {
+        name: values.name,
+        categoryId: values.categoryId,
+        sellPrice: values.price,
+      });
       await onReload();
     } else {
       updateLocal(product.id, {
-        category: values.category,
+        categoryId: values.categoryId,
+        category: categoryName(values.categoryId),
         name: values.name,
         cost: values.cost,
         price: values.price,
@@ -113,8 +134,13 @@ export default function Products({
     message.success(`เพิ่มสต็อก ${product.name} ${qty} ชิ้นแล้ว`);
   };
 
-  const stockOut = (product: StoreProduct, { qty }: StockFormValues) => {
-    updateLocal(product.id, { stock: product.stock - qty });
+  const stockOut = async (product: StoreProduct, { qty }: StockFormValues) => {
+    if (isOnline) {
+      await ProductAPI.decreaseStock(product.id, qty);
+      await onReload();
+    } else {
+      updateLocal(product.id, { stock: product.stock - qty });
+    }
     message.success(`ลดสต็อก ${product.name} ${qty} ชิ้นแล้ว`);
   };
 
@@ -187,7 +213,12 @@ export default function Products({
               const margin = product.price > 0 ? Math.round((profit / product.price) * 100) : 0;
               return (
                 <tr key={product.id}>
-                  <td className="products__strong">{product.name}</td>
+                  <td className="products__strong">
+                    <div className="products__name">
+                      <ProductImage key={product.image} src={product.image} className="products__image" />
+                      {product.name}
+                    </div>
+                  </td>
                   <td>
                     {product.category ? (
                       <span className="products__category">{product.category}</span>
@@ -222,17 +253,15 @@ export default function Products({
                       >
                         +
                       </button>
-                      <Tooltip title={isOnline ? "Backend ยังไม่มี API ลดสต็อก" : undefined}>
-                        <button
-                          type="button"
-                          className="products__out"
-                          aria-label={`ลดสต็อก ${product.name}`}
-                          disabled={isConnecting || isOnline || product.stock <= 0}
-                          onClick={() => setDialog({ type: "stockOut", product })}
-                        >
-                          −
-                        </button>
-                      </Tooltip>
+                      <button
+                        type="button"
+                        className="products__out"
+                        aria-label={`ลดสต็อก ${product.name}`}
+                        disabled={isConnecting || product.stock <= 0}
+                        onClick={() => setDialog({ type: "stockOut", product })}
+                      >
+                        −
+                      </button>
                       <button
                         type="button"
                         className="products__edit"
@@ -261,6 +290,7 @@ export default function Products({
       {(dialog?.type === "add" || dialog?.type === "edit") && (
         <ProductDialog
           product={dialog.type === "edit" ? dialog.product : undefined}
+          categories={categories}
           isOnline={isOnline}
           isSaving={isSaving}
           onSubmit={submitProduct}

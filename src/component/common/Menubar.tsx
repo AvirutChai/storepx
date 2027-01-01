@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+import { clearToken } from "../../api/auth";
 
 const menuItems = [
   { name: "ภาพรวม", icon: "⭐" },
@@ -7,11 +9,18 @@ const menuItems = [
   // { name: "ค้างชำระ", icon: "💳" },
   // { name: "ประวัติ", icon: "📄" },
   { name: "รายงาน", icon: "📈" },
+  { name: "ผู้ใช้", icon: "👤" },
 ];
 
 
 
 export default function Menubar({ active, setActive, overdueCount = 0 }: any) {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    clearToken();
+    navigate("/LoginPage");
+  };
 
   return (
     <div style={{ display: 'flex', height: '100vh' }}>
@@ -38,6 +47,10 @@ export default function Menubar({ active, setActive, overdueCount = 0 }: any) {
               )}
             </div>
           ))}
+        </div>
+        <div className="menu-item" role="button" tabIndex={0} onClick={handleLogout}>
+          <span className="icon">🚪</span>
+          <span>ออกจากระบบ</span>
         </div>
         {/* Footer */}
         <div className="footer">

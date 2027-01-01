@@ -6,12 +6,18 @@ import {
   EditOutlined,
   RiseOutlined,
 } from "@ant-design/icons";
-import { ProductAPI } from "../../api/agent";
+import { SaleAPI } from "../../api/agent";
 import Members from "../member/Members";
 import { mockMembers } from "../member/memberData";
 import Overdue from "../overdue/Overdue";
 import Products from "../product/Products";
-import { fromBackendProduct, mockProducts, type StoreProduct } from "../product/productData";
+import {
+  loadCatalog,
+  mockCategories,
+  mockProducts,
+  type ProductCategory,
+  type StoreProduct,
+} from "../product/productData";
 import {
   applyPayment,
   buildOverdueRecords,
@@ -21,7 +27,7 @@ import {
 } from "../overdue/overdueData";
 import RecentSales from "../history/RecentSales";
 import SaleHistory from "../history/SaleHistory";
-import { mockSales } from "../history/historyData";
+import { fromBackendSale, mockSales, type SaleRecord } from "../history/historyData";
 import Report from "../report/Report";
 import {
   getBestSellers,
@@ -30,6 +36,7 @@ import {
   type PeriodKey,
 } from "../report/reportData";
 import { Seller } from "../seller/Seller";
+import Users from "../user/Users";
 
 export default function Overview() {
   const [DateTimeNow] = useState(
@@ -53,25 +60,44 @@ export default function Overview() {
 
 
   const [products, setProducts] = useState<StoreProduct[]>(mockProducts);
+  const [categories, setCategories] = useState<ProductCategory[]>(mockCategories);
   const [isBackendConnected, setIsBackendConnected] = useState<boolean | null>(null);
 
-  // Function to load products from Backend API
-  const loadProducts = async () => {
+  // Function to load products and sales from Backend API
+  const loadData = async () => {
     try {
-      const data = await ProductAPI.getAll();
-      setProducts(data.map(fromBackendProduct));
+      const [catalog, saleList] = await Promise.all([loadCatalog(), SaleAPI.getAll()]);
+      setProducts(catalog.products);
+      setCategories(catalog.categories);
+      setSales(saleList.map(fromBackendSale));
       setIsBackendConnected(true);
     } catch (err) {
       console.warn("Backend API not reachable or error, using mock data:", err);
       // อยู่โหมดจำลองอยู่แล้ว ให้คงข้อมูลที่แก้ไขไว้
-      if (isBackendConnected) setProducts(mockProducts);
+      if (isBackendConnected) {
+        setProducts(mockProducts);
+        setCategories(mockCategories);
+        setSales(mockSales);
+      }
       setIsBackendConnected(false);
     }
   };
 
   useEffect(() => {
-    loadProducts();
+    loadData();
   }, []);
+
+  /** บิลที่บันทึกใน Backend แล้วให้โหลดใหม่ ส่วนบิลโหมดจำลองเก็บไว้ในหน้าเว็บ */
+  const handleSold = (mockSale?: Omit<SaleRecord, "id">) => {
+    if (!mockSale) {
+      loadData();
+      return;
+    }
+    setSales((prev) => [
+      ...prev,
+      { ...mockSale, id: Math.max(0, ...prev.map((sale) => sale.id)) + 1 },
+    ]);
+  };
 
   const PERIODS: { key: PeriodKey; label: string }[] = [
     { key: "day", label: "วันนี้" },
@@ -186,9 +212,10 @@ export default function Overview() {
             {active === "สินค้า" && (
               <Products
                 products={products}
+                categories={categories}
                 setProducts={setProducts}
                 isBackendConnected={isBackendConnected}
-                onReload={loadProducts}
+                onReload={loadData}
               />
             )}
 
@@ -205,6 +232,8 @@ export default function Overview() {
             {active === "รายงาน" && (
               <Report sales={sales} products={products} members={members} />
             )}
+
+            {active === "ผู้ใช้" && <Users />}
 
             {active === "ภาพรวม" && (
               <div>
@@ -388,7 +417,7 @@ export default function Overview() {
               </div>
             )}
             {active === "ขายสินค้า" && (
-            <Seller/>
+            <Seller onSold={handleSold} />
             )}
         </div>
       </div>
